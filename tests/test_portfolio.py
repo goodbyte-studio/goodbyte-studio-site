@@ -19,6 +19,7 @@ PUBLIC = {
     "brief-to-page": "brief-to-page-app",
 }
 LAB = { "remotion-video-studio", "talefm", "adtivio", "ctv-payables", "tracker-list"}
+CONCEPT_SITES = {"talefm": "https://goodbyte-studio.github.io/talefm-site/", "adtivio": "https://goodbyte-studio.github.io/adtivio-site/"}
 
 
 class PortfolioParser(HTMLParser):
@@ -85,7 +86,7 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(self.page.cards["paperfill"]["links"], ["#paperfill", "https://goodbyte-studio.github.io/paper-fill-site/"])
         self.assertEqual(self.page.cards["paperfill"]["status"], "development")
         for card in LAB:
-            self.assertEqual(self.page.cards[card]["links"], ["#" + card])
+            self.assertEqual(self.page.cards[card]["links"], ["#" + card] + ([CONCEPT_SITES[card]] if card in CONCEPT_SITES else []))
             self.assertEqual(self.page.cards[card]["status"], "coming-soon")
         self.assertEqual([card for card, p in self.page.cards.items() if p["status"] == "released"], ["novelforge"])
         self.assertNotIn("https://github.com/goodbyte-studio/paper-fill", self.text)
@@ -107,7 +108,7 @@ class SiteTests(unittest.TestCase):
         data = json.loads(raw.group(1))
         items = next(n for n in data["@graph"] if n["@type"] == "ItemList")
         self.assertEqual({item["item"]["url"].split("#")[-1]: item["item"]["sameAs"]
-                          for item in items["itemListElement"]}, {**{key: "https://github.com/goodbyte-studio/" + value for key, value in PUBLIC.items()}, "paperfill": "https://goodbyte-studio.github.io/paper-fill-site/"})
+                          for item in items["itemListElement"]}, {**{key: "https://github.com/goodbyte-studio/" + value for key, value in PUBLIC.items()}, "paperfill": "https://goodbyte-studio.github.io/paper-fill-site/", **CONCEPT_SITES})
 
     def test_real_images_and_accessibility_contract(self):
         for image in self.page.images:
