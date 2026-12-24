@@ -1,0 +1,35 @@
+name: Studio portfolio responsive review
+
+on:
+  push:
+    branches: [review/studio-catalogue]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  responsive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check catalog source and interactive logic
+        run: |
+          python -m unittest discover -s tests -v
+          node tests/filter_behavior.cjs
+      - name: Check actual Chrome responsive layouts
+        run: |
+          google-chrome --version
+          python -m pip install --disable-pip-version-check playwright==1.58.0
+          python tests/portfolio_browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-responsive-evidence
+          path: site-evidence/
+          retention-days: 14
