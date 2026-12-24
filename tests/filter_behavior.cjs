@@ -36,7 +36,7 @@ filter("creative");ids.search.value="video";ids.search.events.input();
 assert.deepEqual(visible(),["local-video-studio","little-video-studio"]);
 ids.search.value="unmatched";ids.search.events.input();assert.equal(visible().length,0);assert.equal(ids.empty.hidden,false);
 context.location.hash="#gswitch";hashEvents.hashchange();assert.equal(visible().length,14);assert.equal(ids.gswitch.scrolled,true);
-filter("coming-soon");assert.equal(visible().length,6);assert.equal(ids["lab-heading"].hidden,false);
+filter("coming-soon");assert.equal(visible().length,5);assert.equal(ids["lab-heading"].hidden,false);
 ids.reset.events.click();assert.equal(visible().length,14);assert.equal(ids.search.focused,true);
 assert.equal(root.dataset.theme,"light");ids.theme.events.click();assert.equal(root.dataset.theme,"dark");assert.equal(storage["goodbyte-theme"],"dark");
 console.log("Actual filter, search, no-results, permalink, reset, and theme script checks passed.");

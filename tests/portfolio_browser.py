@@ -46,7 +46,7 @@ with sync_playwright() as p:
         page.locator("#reset").click()
         assert page.locator("#directory article:visible").count() == 14
         page.locator('.filter[data-filter="coming-soon"]').click()
-        assert page.locator("#directory article:visible").count() == 6
+        assert page.locator("#directory article:visible").count() == 5
         page.evaluate("location.hash='gswitch'")
         page.wait_for_function("!document.getElementById('gswitch').hidden")
         assert page.locator("#directory article:visible").count() == 14

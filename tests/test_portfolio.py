@@ -18,7 +18,7 @@ PUBLIC = {
     "little-video-studio": "local-video-studio-kids",
     "brief-to-page": "brief-to-page-app",
 }
-LAB = {"paperfill", "remotion-video-studio", "talefm", "adtivio", "ctv-payables", "tracker-list"}
+LAB = { "remotion-video-studio", "talefm", "adtivio", "ctv-payables", "tracker-list"}
 
 
 class PortfolioParser(HTMLParser):
@@ -79,9 +79,11 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(urls, [SITE])
 
     def test_public_projects_and_existing_lab_anchors(self):
-        self.assertEqual(set(self.page.cards), set(PUBLIC) | LAB)
+        self.assertEqual(set(self.page.cards), set(PUBLIC) | LAB | {"paperfill"})
         for card, repo in PUBLIC.items():
             self.assertIn("https://github.com/goodbyte-studio/" + repo, self.page.cards[card]["links"])
+        self.assertEqual(self.page.cards["paperfill"]["links"], ["#paperfill", "https://goodbyte-studio.github.io/paper-fill-site/"])
+        self.assertEqual(self.page.cards["paperfill"]["status"], "development")
         for card in LAB:
             self.assertEqual(self.page.cards[card]["links"], ["#" + card])
             self.assertEqual(self.page.cards[card]["status"], "coming-soon")
@@ -104,8 +106,8 @@ class SiteTests(unittest.TestCase):
         raw = re.search(r'<script type="application/ld\+json">(.*?)</script>', self.text, re.S)
         data = json.loads(raw.group(1))
         items = next(n for n in data["@graph"] if n["@type"] == "ItemList")
-        self.assertEqual({item["item"]["url"].split("#")[-1]: item["item"]["sameAs"].split("/")[-1]
-                          for item in items["itemListElement"]}, PUBLIC)
+        self.assertEqual({item["item"]["url"].split("#")[-1]: item["item"]["sameAs"]
+                          for item in items["itemListElement"]}, {**{key: "https://github.com/goodbyte-studio/" + value for key, value in PUBLIC.items()}, "paperfill": "https://goodbyte-studio.github.io/paper-fill-site/"})
 
     def test_real_images_and_accessibility_contract(self):
         for image in self.page.images:
