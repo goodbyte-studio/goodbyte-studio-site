@@ -16,6 +16,7 @@ PUBLIC = {
     "gswitch": "Gswitch",
     "local-video-studio": "local-video-studio",
     "little-video-studio": "local-video-studio-kids",
+    "brief-to-page": "brief-to-page-app",
 }
 LAB = {"paperfill", "remotion-video-studio", "talefm", "adtivio", "ctv-payables", "tracker-list"}
 

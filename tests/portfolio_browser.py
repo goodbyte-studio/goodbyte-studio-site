@@ -17,9 +17,15 @@ with sync_playwright() as p:
         page.goto((ROOT / "index.html").as_uri())
         page.wait_for_load_state("networkidle")
         assert page.locator("h1").count() == 1
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+        # If any element escapes, report exactly which control/text contributes;
+        # preserve screenshots even when an assertion fails.
+        overflow = page.evaluate("""() => {
+          const w=innerWidth;return [...document.querySelectorAll('body *')].map(e=>({e,r:e.getBoundingClientRect()})).filter(({r})=>r.width>0&&(r.right>w+1||r.left<-1)).map(({e,r})=>({name:e.tagName,cls:e.className,id:e.id,left:r.left,right:r.right,width:r.width,text:e.textContent.slice(0,80)})).slice(0,20)
+        }""")
+        page.screenshot(path=str(OUT / f"studio-{width}-viewport.png"))
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, overflow)
         assert page.locator("img").evaluate_all("(imgs)=>imgs.every(i=>i.complete&&i.naturalWidth>0)")
-        assert page.locator("#directory article:visible").count() == 13
+        assert page.locator("#directory article:visible").count() == 14
         for a in page.locator('a[href^="#"]').all():
             href = a.get_attribute("href")
             if href != "#":
@@ -38,12 +44,12 @@ with sync_playwright() as p:
         page.locator("#search").fill("not-a-project-999")
         assert page.locator("#empty").is_visible()
         page.locator("#reset").click()
-        assert page.locator("#directory article:visible").count() == 13
+        assert page.locator("#directory article:visible").count() == 14
         page.locator('.filter[data-filter="coming-soon"]').click()
         assert page.locator("#directory article:visible").count() == 6
         page.evaluate("location.hash='gswitch'")
         page.wait_for_function("!document.getElementById('gswitch').hidden")
-        assert page.locator("#directory article:visible").count() == 13
+        assert page.locator("#directory article:visible").count() == 14
         page.locator("#theme").click()
         assert page.locator("html").get_attribute("data-theme") == "dark"
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "dark overflow"
