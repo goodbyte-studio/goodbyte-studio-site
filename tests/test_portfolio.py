@@ -103,6 +103,18 @@ class SiteTests(unittest.TestCase):
         self.assertNotIn("fetch(", self.text)
         self.assertNotIn("donationUrl", self.text)
 
+    def test_current_workflows_and_screenshot_are_explicit(self):
+        self.assertIn("One local application for Normal and Kids", self.text)
+        self.assertIn("The original Kids storyboard edition is preserved", self.text)
+        self.assertIn("https://goodbyte-studio.github.io/local-video-studio/#general",
+                      self.page.cards["local-video-studio"]["links"])
+        self.assertIn("https://goodbyte-studio.github.io/local-video-studio/#kids",
+                      self.page.cards["little-video-studio"]["links"])
+        self.assertIn("default publishing flow needs no AI gateway", self.text)
+        image = next(i for i in self.page.images if i["src"] == "assets/novelforge-editor.png")
+        self.assertIn("NovelForge 2.5.0", image["alt"])
+        self.assertEqual((image["width"], image["height"]), ("992", "665"))
+
     def test_structured_data_matches_the_public_cards(self):
         raw = re.search(r'<script type="application/ld\+json">(.*?)</script>', self.text, re.S)
         data = json.loads(raw.group(1))
